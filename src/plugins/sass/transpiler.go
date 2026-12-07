@@ -57,28 +57,37 @@ func (service *TranspilerService) Init() error {
 	// Run server in background
 	cmd := exec.Command("node", file)
 	cmd.Env = append(os.Environ(), "PORT="+port)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
 
 	err = cmd.Start()
 	if err != nil {
 		return err
 	}
 
-	go func() error {
-		err := cmd.Wait()
-		if err != nil {
-			panic(err)
-		}
-		return nil
+	exited := make(chan error, 1)
+	go func() {
+		exited <- cmd.Wait()
 	}()
 
-	// Wait service become online
+	// Wait for the service to come online, exit or timeout
 	address := "http://localhost:" + port
-	for {
-		_, err := http.Get(address)
-		if err == nil {
-			break
+	timeout := time.After(30 * time.Second)
+
+	for online := false; !online; {
+		select {
+		case err := <-exited:
+			return fmt.Errorf("transpiler exited before becoming ready: %v", err)
+		case <-timeout:
+			_ = cmd.Process.Kill()
+			return fmt.Errorf("transpiler did not start within 30s")
+		case <-time.After(10 * time.Millisecond):
+			response, err := http.Get(address)
+			if err == nil {
+				_ = response.Body.Close()
+				online = true
+			}
 		}
-		time.Sleep(10 * time.Millisecond)
 	}
 
 	// Set service data
