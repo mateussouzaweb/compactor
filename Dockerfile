@@ -23,7 +23,7 @@ RUN apk add --no-cache \
 RUN npm install -g --no-progress \
     sass-embedded \
     terser \
-    typescript \
+    typescript@6 \
     svgo \
     html-minifier \
     rollup
