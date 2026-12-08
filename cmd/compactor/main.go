@@ -25,6 +25,8 @@ import (
 	"github.com/mateussouzaweb/compactor/src/system"
 )
 
+const version = "0.3.9"
+
 // process runs the package processing on the destination plugin
 func process(options *processor.Options, file *processor.File) error {
 
@@ -103,11 +105,11 @@ func main() {
 
 	// Print information
 	if context.Version {
-		cli.Printf("", "Compactor version 0.3.8\n")
+		cli.Printf("", "Compactor version %s\n", version)
 		return
 	}
 
-	cli.Printf(cli.Purple, ":::| COMPACTOR - 0.3.8 |:::\n")
+	cli.Printf(cli.Purple, ":::| COMPACTOR - %s |:::\n", version)
 	cli.Printf(cli.Notice, "[INFO] Files source folder is %s\n", options.Source.Path)
 	cli.Printf(cli.Notice, "[INFO] Files destination folder is %s\n", options.Destination.Path)
 
